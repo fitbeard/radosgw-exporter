@@ -1,10 +1,36 @@
+---
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: weekly
+      day: sunday
+      time: "16:00"
+    groups:
+      aws-sdk:
+        patterns:
+          - "github.com/aws/aws-sdk-go*"
+      prometheus:
+        patterns:
+          - "github.com/prometheus/*"
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "16:00"
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "16:00"
+    commit-message:
+      prefix: "chore(deps)"
