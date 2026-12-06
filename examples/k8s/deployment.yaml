@@ -16,51 +16,59 @@ spec:
         app.kubernetes.io/name: prometheus-radosgw-exporter
     spec:
       containers:
-      - image: quay.io/tadas/radosgw-exporter:latest
-        env:
-        - name: ACCESS_KEY
-          valueFrom:
-            secretKeyRef:
-              key: AccessKey
-              name: rook-ceph-object-user-store-name-radosgw-exporter # use store name
-        - name: SECRET_KEY
-          valueFrom:
-            secretKeyRef:
-              key: SecretKey
-              name: rook-ceph-object-user-store-name-radosgw-exporter # use store name
-        - name: RADOSGW_ENDPOINT
-          valueFrom:
-            secretKeyRef:
-              key: Endpoint
-              name: rook-ceph-object-user-store-name-radosgw-exporter # use store name
-        - name: EXPORTER_PORT
-          value: "9242"
-        - name: SKIP_SSL_VERIFICATION
-          value: "true"
-        name: exporter
-        ports:
-        - containerPort: 9242
-          name: http
-          protocol: TCP
-        resources:
-          limits:
-            cpu: 500m
-            memory: 512Mi
-          requests:
-            cpu: 10m
-            memory: 40Mi
-        livenessProbe:
-          tcpSocket:
-            port: http
-        readinessProbe:
-          tcpSocket:
-            port: http
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-            - ALL
-          readOnlyRootFilesystem: true
+        - name: exporter
+          image: ghcr.io/fitbeard/radosgw-exporter:latest
+          env:
+            - name: RADOSGW_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rook-ceph-object-user-store-name-radosgw-exporter # set store name
+                  key: AccessKey
+            - name: RADOSGW_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: rook-ceph-object-user-store-name-radosgw-exporter # set store name
+                  key: SecretKey
+            - name: RADOSGW_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: rook-ceph-object-user-store-name-radosgw-exporter # set store name
+                  key: Endpoint
+            - name: WEB_LISTEN_ADDRESS
+              value: ":9242"
+            - name: COLLECTORS_ENABLED
+              value: "buckets,users,accounts"
+            - name: RADOSGW_INSECURE_SKIP_VERIFY
+              value: "false"
+          ports:
+            - name: http
+              containerPort: 9242
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 10m
+              memory: 40Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
+        runAsUser: 65532

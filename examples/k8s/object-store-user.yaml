@@ -8,5 +8,6 @@ spec:
   capabilities:
     bucket: read
     metadata: read
-    usage: read
     user: read
+    # If your Rook version does not expose the `accounts` cap in the CRD, grant it via:
+    # radosgw-admin caps add --uid radosgw-exporter --caps "accounts=read"

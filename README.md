@@ -26,7 +26,8 @@ quota, or account metrics. This exporter fills that gap and is meant to run
 | `users`    | `GET /{admin}/user?stats` (per user)       | `radosgw_user_size_bytes`, `_objects`, `_max_buckets`, `_suspended`, `_quota_*`, `_bucket_quota_*` |
 | `accounts` | `GET /{admin}/account` (IDs discovered from users) + bucket aggregation | `radosgw_account_size_bytes`, `_size_actual_bytes`, `_objects`, `_buckets`, `_quota_*`, `_bucket_quota_*`, `_max_{users,roles,groups,buckets,access_keys}` |
 
-Exporter meta: `radosgw_up`, `radosgw_collector_success{collector}`,
+Exporter meta: `radosgw_exporter_build_info{version,commit,goversion}`,
+`radosgw_up`, `radosgw_collector_success{collector}`,
 `radosgw_collector_duration_seconds{collector}`,
 `radosgw_collector_last_success_age_seconds{collector}` (data staleness), and
 per-operation request telemetry `radosgw_rgw_request_duration_seconds{op}`,
@@ -96,8 +97,10 @@ RADOSGW_ACCESS_KEY=... RADOSGW_SECRET_KEY=... \
   --buckets.min-size-bytes 10485760      # only emit per-bucket series >= 10 MiB
 ```
 
-Metrics on `:9242/metrics`, health on `/healthz`. Every flag has an env
-equivalent — see `--help` or `.env.example`.
+Metrics on `:9242/metrics`, liveness on `/healthz`, readiness on `/readyz`
+(returns `200` once the initial collection cycle finishes). Run with `--version`
+for build metadata. Every flag has an env equivalent — see `--help` or
+`.env.example`.
 
 ## Cardinality
 
@@ -108,6 +111,18 @@ Note the threshold reduces emitted **series**, not collection cost — collectio
 cost is bounded by `--collect.interval` instead (see Scaling model).
 
 ## Docker
+
+Multi-arch container images (`linux/amd64`, `linux/arm64`) are published to GHCR:
+
+```bash
+docker run -d -p 9242:9242 \
+  -e RADOSGW_ENDPOINT=https://rgw.example.com \
+  -e RADOSGW_ACCESS_KEY=... \
+  -e RADOSGW_SECRET_KEY=... \
+  ghcr.io/fitbeard/radosgw-exporter:latest
+```
+
+To build locally:
 
 ```bash
 make docker            # builds ghcr.io/fitbeard/radosgw-exporter:<version>
