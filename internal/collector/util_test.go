@@ -23,6 +23,15 @@ func TestDerefHelpers(t *testing.T) {
 	if got := derefInt(&n); got != 7 {
 		t.Errorf("derefInt(&7) = %v", got)
 	}
+
+	neg := int64(-1024)
+	if got := derefQuotaLimit(&neg); got != -1 {
+		t.Errorf("derefQuotaLimit(&-1024) = %v, want -1", got)
+	}
+	pos := int64(4096)
+	if got := derefQuotaLimit(&pos); got != 4096 {
+		t.Errorf("derefQuotaLimit(&4096) = %v, want 4096", got)
+	}
 }
 
 func TestBoolHelpers(t *testing.T) {

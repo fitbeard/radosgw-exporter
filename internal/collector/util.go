@@ -27,6 +27,18 @@ func derefI64(p *int64) float64 {
 	return float64(*p)
 }
 
+// derefQuotaLimit returns the quota limit as float64, normalizing any negative
+// value (such as Ceph's occasional -1024 from max_size_kb=-1) to -1 (unlimited).
+func derefQuotaLimit(p *int64) float64 {
+	if p == nil {
+		return 0
+	}
+	if *p < 0 {
+		return -1
+	}
+	return float64(*p)
+}
+
 // derefInt returns the pointed-to value, or 0 when the pointer is nil.
 func derefInt(p *int) float64 {
 	if p == nil {

@@ -78,10 +78,10 @@ func (c *BucketsCollector) Scrape(ctx context.Context, ch chan<- prometheus.Metr
 		q := b.BucketQuota
 		ch <- prometheus.MustNewConstMetric(c.quotaEnabled, prometheus.GaugeValue, boolToFloat(q.Enabled), labels...)
 		if q.MaxSize != nil {
-			ch <- prometheus.MustNewConstMetric(c.quotaMaxSize, prometheus.GaugeValue, derefI64(q.MaxSize), labels...)
+			ch <- prometheus.MustNewConstMetric(c.quotaMaxSize, prometheus.GaugeValue, derefQuotaLimit(q.MaxSize), labels...)
 		}
 		if q.MaxObjects != nil {
-			ch <- prometheus.MustNewConstMetric(c.quotaMaxObj, prometheus.GaugeValue, derefI64(q.MaxObjects), labels...)
+			ch <- prometheus.MustNewConstMetric(c.quotaMaxObj, prometheus.GaugeValue, derefQuotaLimit(q.MaxObjects), labels...)
 		}
 	}
 

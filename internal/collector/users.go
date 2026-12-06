@@ -97,9 +97,9 @@ func (c *UsersCollector) emitUser(ch chan<- prometheus.Metric, uid string, u adm
 func emitQuota(ch chan<- prometheus.Metric, q admin.QuotaSpec, labels []string, enabled, maxSize, maxObj *prometheus.Desc) {
 	ch <- prometheus.MustNewConstMetric(enabled, prometheus.GaugeValue, boolToFloat(q.Enabled), labels...)
 	if q.MaxSize != nil {
-		ch <- prometheus.MustNewConstMetric(maxSize, prometheus.GaugeValue, derefI64(q.MaxSize), labels...)
+		ch <- prometheus.MustNewConstMetric(maxSize, prometheus.GaugeValue, derefQuotaLimit(q.MaxSize), labels...)
 	}
 	if q.MaxObjects != nil {
-		ch <- prometheus.MustNewConstMetric(maxObj, prometheus.GaugeValue, derefI64(q.MaxObjects), labels...)
+		ch <- prometheus.MustNewConstMetric(maxObj, prometheus.GaugeValue, derefQuotaLimit(q.MaxObjects), labels...)
 	}
 }
