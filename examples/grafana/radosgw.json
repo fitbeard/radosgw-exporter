@@ -1,1163 +1,2323 @@
 {
-"editable": true,
-"fiscalYearStartMonth": 0,
-"graphTooltip": 0,
-"id": 825,
-"iteration": 1653577554126,
-"links": [],
-"liveNow": false,
-"panels": [
-  {
-    "datasource": {
-      "type": "prometheus",
-      "uid": "Rhj16G0td"
-    },
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 2,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": false,
-          "stacking": {
-            "group": "A",
-            "mode": "none"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "none"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 7,
-      "w": 11,
-      "x": 0,
-      "y": 0
-    },
-    "id": 2,
-    "links": [],
-    "options": {
-      "legend": {
-        "calcs": [
-          "min",
-          "max",
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "sum(ceph_radosgw_bucket_num_objects{cluster=\"$cluster\"})",
-        "format": "time_series",
-        "interval": "",
-        "intervalFactor": 1,
-        "legendFormat": "Total objects",
-        "refId": "A",
-        "step": 300,
-        "target": ""
-      }
-    ],
-    "title": "Total S3 Objects in cluster",
-    "transparent": true,
-    "type": "timeseries"
+  "uid": "radosgw-exporter-v2",
+  "title": "Ceph RadosGW Storage, Quotas & Accounts",
+  "description": "Per-account, per-user, and per-bucket storage usage, effective quotas, and exporter health for radosgw-exporter v2.",
+  "tags": [
+    "ceph",
+    "radosgw",
+    "rgw",
+    "s3",
+    "storage"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "editable": true,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
   },
-  {
-    "datasource": {
-      "type": "prometheus",
-      "uid": "Rhj16G0td"
-    },
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 2,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": false,
-          "stacking": {
-            "group": "A",
-            "mode": "none"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "kbytes"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 7,
-      "w": 13,
-      "x": 11,
-      "y": 0
-    },
-    "id": 5,
-    "links": [],
-    "options": {
-      "legend": {
-        "calcs": [
-          "min",
-          "max",
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
+  "templating": {
+    "list": [
       {
-        "exemplar": true,
-        "expr": "sum(ceph_radosgw_user_size_kb{cluster=\"$cluster\"})",
-        "format": "time_series",
-        "interval": "",
-        "intervalFactor": 1,
-        "legendFormat": "Total size",
-        "refId": "A",
-        "step": 300,
-        "target": ""
-      }
-    ],
-    "title": "Total S3 cluster used size",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "datasource": {
-      "type": "prometheus",
-      "uid": "Rhj16G0td"
-    },
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 2,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": false,
-          "stacking": {
-            "group": "A",
-            "mode": "normal"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "min": 0,
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "none"
+        "name": "datasource",
+        "label": "Datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "refresh": 1
       },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 7,
-      "w": 24,
-      "x": 0,
-      "y": 7
-    },
-    "id": 1,
-    "links": [],
-    "options": {
-      "legend": {
-        "calcs": [
-          "min",
-          "max",
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
       {
-        "exemplar": true,
-        "expr": "ceph_radosgw_bucket_num_objects{cluster=\"$cluster\",bucket=~\"$bucket\"}",
-        "format": "time_series",
-        "interval": "",
-        "intervalFactor": 1,
-        "legendFormat": "{{ bucket }}",
-        "refId": "A",
-        "step": 300,
-        "target": ""
-      }
-    ],
-    "title": "Objects Num per Bucket",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
+        "name": "instance",
+        "label": "Instance",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
         },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 0,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 1,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "auto",
-          "spanNulls": false,
-          "stacking": {
-            "group": "A",
-            "mode": "none"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
+        "query": {
+          "query": "label_values(radosgw_up, instance)",
+          "refId": "StandardVariableQuery"
         },
-        "mappings": [],
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
           ]
+        },
+        "hide": 0,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      },
+      {
+        "name": "account",
+        "label": "Account",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "query": {
+          "query": "label_values(radosgw_account_info{instance=~\"$instance\"}, name)",
+          "refId": "StandardVariableQuery"
+        },
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "hide": 0,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Cluster Overview",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Exporter Status",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 0,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(radosgw_up{instance=~\"$instance\"})",
+          "instant": true
         }
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 8,
-      "w": 24,
-      "x": 0,
-      "y": 14
-    },
-    "id": 10,
-    "options": {
-      "legend": {
-        "calcs": [
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_quota_bucket_max_objects{cluster=\"$cluster\",owner=~\"$owner\"}",
-        "interval": "",
-        "legendFormat": "{{ owner }}",
-        "refId": "A"
-      }
-    ],
-    "title": "Quota User Max Objects per Bucket",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "datasource": {
-      "type": "prometheus",
-      "uid": "Rhj16G0td"
-    },
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
           },
-          "lineInterpolation": "linear",
-          "lineWidth": 2,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": false,
-          "stacking": {
-            "group": "A",
-            "mode": "normal"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "min": 0,
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
+          "mappings": [
             {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
             }
           ]
         },
-        "unit": "kbytes"
+        "overrides": []
       },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 7,
-      "w": 24,
-      "x": 0,
-      "y": 22
-    },
-    "id": 3,
-    "links": [],
-    "options": {
-      "legend": {
-        "calcs": [
-          "min",
-          "max",
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto"
       }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_bucket_size_kb{cluster=\"$cluster\",bucket=~\"$bucket\"}",
-        "format": "time_series",
-        "interval": "",
-        "intervalFactor": 1,
-        "legendFormat": "{{ bucket }}",
-        "refId": "A",
-        "step": 300,
-        "target": ""
-      }
-    ],
-    "title": "Bucket Size",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "description": "-1 = unlimited",
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 1,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": true,
-          "stacking": {
-            "group": "A",
-            "mode": "none"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "kbytes"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 8,
-      "w": 24,
-      "x": 0,
-      "y": 29
-    },
-    "id": 11,
-    "options": {
-      "legend": {
-        "calcs": [
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_quota_bucket_max_size_kb{cluster=\"$cluster\",owner=~\"$owner\"}",
-        "interval": "",
-        "legendFormat": "{{ owner }}",
-        "refId": "A"
-      }
-    ],
-    "title": "Quota Bucket Max Size",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "datasource": {
-      "type": "prometheus",
-      "uid": "Rhj16G0td"
-    },
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 2,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": false,
-          "stacking": {
-            "group": "A",
-            "mode": "normal"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "min": 0,
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "kbytes"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 7,
-      "w": 24,
-      "x": 0,
-      "y": 37
-    },
-    "id": 4,
-    "links": [],
-    "options": {
-      "legend": {
-        "calcs": [
-          "min",
-          "max",
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_user_size_kb{cluster=\"$cluster\",owner=~\"$owner\"}",
-        "format": "time_series",
-        "interval": "",
-        "intervalFactor": 1,
-        "legendFormat": "{{ owner }}",
-        "refId": "A",
-        "step": 300,
-        "target": ""
-      }
-    ],
-    "title": "User Size",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "description": "-1 = unlimited",
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 1,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": true,
-          "stacking": {
-            "group": "A",
-            "mode": "none"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "kbytes"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 8,
-      "w": 24,
-      "x": 0,
-      "y": 44
-    },
-    "id": 12,
-    "options": {
-      "legend": {
-        "calcs": [
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_quota_user_max_size_kb{cluster=\"$cluster\",owner=~\"$owner\"}",
-        "interval": "",
-        "legendFormat": "{{ owner }}",
-        "refId": "A"
-      }
-    ],
-    "title": "Quota User Max Size",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "datasource": {
-      "type": "prometheus",
-      "uid": "Rhj16G0td"
-    },
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 2,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": false,
-          "stacking": {
-            "group": "A",
-            "mode": "normal"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "min": 0,
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "none"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 7,
-      "w": 24,
-      "x": 0,
-      "y": 52
-    },
-    "id": 14,
-    "links": [],
-    "options": {
-      "legend": {
-        "calcs": [
-          "min",
-          "max",
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_user_num_objects{cluster=\"$cluster\",owner=~\"$owner\"}",
-        "format": "time_series",
-        "interval": "",
-        "intervalFactor": 1,
-        "legendFormat": "{{ owner }}",
-        "refId": "A",
-        "step": 300,
-        "target": ""
-      }
-    ],
-    "title": "User Num Objects",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "description": "-1 = unlimited",
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 1,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": true,
-          "stacking": {
-            "group": "A",
-            "mode": "none"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "none"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 8,
-      "w": 24,
-      "x": 0,
-      "y": 59
-    },
-    "id": 13,
-    "options": {
-      "legend": {
-        "calcs": [
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_quota_user_max_objects{cluster=\"$cluster\",owner=~\"$owner\"}",
-        "interval": "",
-        "legendFormat": "{{ owner }}",
-        "refId": "A"
-      }
-    ],
-    "title": "Quota User Max Obejcts ",
-    "transparent": true,
-    "type": "timeseries"
-  },
-  {
-    "fieldConfig": {
-      "defaults": {
-        "color": {
-          "mode": "palette-classic"
-        },
-        "custom": {
-          "axisLabel": "",
-          "axisPlacement": "auto",
-          "barAlignment": 0,
-          "drawStyle": "line",
-          "fillOpacity": 10,
-          "gradientMode": "none",
-          "hideFrom": {
-            "legend": false,
-            "tooltip": false,
-            "viz": false
-          },
-          "lineInterpolation": "linear",
-          "lineWidth": 1,
-          "pointSize": 5,
-          "scaleDistribution": {
-            "type": "linear"
-          },
-          "showPoints": "never",
-          "spanNulls": true,
-          "stacking": {
-            "group": "A",
-            "mode": "none"
-          },
-          "thresholdsStyle": {
-            "mode": "off"
-          }
-        },
-        "mappings": [],
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "green",
-              "value": null
-            },
-            {
-              "color": "red",
-              "value": 80
-            }
-          ]
-        },
-        "unit": "short"
-      },
-      "overrides": []
-    },
-    "gridPos": {
-      "h": 8,
-      "w": 24,
-      "x": 0,
-      "y": 67
-    },
-    "id": 7,
-    "options": {
-      "legend": {
-        "calcs": [
-          "last"
-        ],
-        "displayMode": "table",
-        "placement": "right"
-      },
-      "tooltip": {
-        "mode": "single",
-        "sort": "none"
-      }
-    },
-    "pluginVersion": "8.0.2",
-    "targets": [
-      {
-        "exemplar": true,
-        "expr": "ceph_radosgw_bucket_num_shards{cluster=\"$cluster\",bucket=~\"$bucket\"}",
-        "interval": "",
-        "legendFormat": "{{ bucket }}",
-        "refId": "A"
-      }
-    ],
-    "title": "Bucket Shards Num",
-    "transparent": true,
-    "type": "timeseries"
-  }
-],
-"refresh": "",
-"schemaVersion": 35,
-"style": "dark",
-"tags": [
-  "rgw"
-],
-"templating": {
-  "list": [
-    {
-      "current": {
-        "selected": false,
-        "text": "deepswamp",
-        "value": "deepswamp"
-      },
-      "definition": "label_values(cluster)",
-      "hide": 0,
-      "includeAll": false,
-      "label": "cluster",
-      "multi": false,
-      "name": "cluster",
-      "options": [],
-      "query": {
-        "query": "label_values(cluster)",
-        "refId": "StandardVariableQuery"
-      },
-      "refresh": 1,
-      "regex": "/.*-ceph*/",
-      "skipUrlSync": false,
-      "sort": 0,
-      "tagValuesQuery": "",
-      "tagsQuery": "",
-      "type": "query",
-      "useTags": false
     },
     {
-      "current": {
-        "selected": true,
-        "text": [
-          "All"
-        ],
-        "value": [
-          "$__all"
-        ]
-      },
+      "id": 3,
+      "type": "stat",
+      "title": "Total Logical Size",
       "datasource": {
         "type": "prometheus",
-        "uid": "Rhj16G0td"
+        "uid": "${datasource}"
       },
-      "definition": "label_values(ceph_radosgw_quota_user_enabled{cluster=\"$cluster\"}, owner)",
-      "hide": 0,
-      "includeAll": true,
-      "label": "Owner",
-      "multi": true,
-      "name": "owner",
-      "options": [],
-      "query": {
-        "query": "label_values(ceph_radosgw_quota_user_enabled{cluster=\"$cluster\"}, owner)",
-        "refId": "StandardVariableQuery"
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 3,
+        "y": 1
       },
-      "refresh": 1,
-      "regex": "",
-      "skipUrlSync": false,
-      "sort": 1,
-      "type": "query",
-      "useTags": false
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(radosgw_account_size_bytes{instance=~\"$instance\"}) or vector(0)) + (sum(radosgw_user_size_bytes{instance=~\"$instance\"}) or vector(0))",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
     },
     {
-      "current": {
-        "selected": true,
-        "text": [
-          "All"
-        ],
-        "value": [
-          "$__all"
-        ]
-      },
+      "id": 4,
+      "type": "stat",
+      "title": "Total Actual Size",
       "datasource": {
         "type": "prometheus",
-        "uid": "Rhj16G0td"
+        "uid": "${datasource}"
       },
-      "definition": "label_values(ceph_radosgw_bucket_size_kb{cluster=\"$cluster\", owner=~\"$owner\"}, bucket)",
-      "hide": 0,
-      "includeAll": true,
-      "label": "Bucket",
-      "multi": true,
-      "name": "bucket",
-      "options": [],
-      "query": {
-        "query": "label_values(ceph_radosgw_bucket_size_kb{cluster=\"$cluster\", owner=~\"$owner\"}, bucket)",
-        "refId": "StandardVariableQuery"
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 7,
+        "y": 1
       },
-      "refresh": 1,
-      "regex": "",
-      "skipUrlSync": false,
-      "sort": 1,
-      "type": "query",
-      "useTags": false
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(radosgw_bucket_size_actual_bytes{instance=~\"$instance\"})",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Total Objects",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 11,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(radosgw_account_objects{instance=~\"$instance\"}) or vector(0)) + (sum(radosgw_user_objects{instance=~\"$instance\"}) or vector(0))",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Accounts",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 15,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(radosgw_accounts_total{instance=~\"$instance\"})",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Standalone Users",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 18,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(radosgw_users_total{instance=~\"$instance\"})",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Buckets",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 21,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(radosgw_buckets_total{instance=~\"$instance\"})",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "Accounts (IAM) & Quotas",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "panels": []
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Account Logical Size",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "radosgw_account_size_bytes{instance=~\"$instance\", name=~\"$account\"}",
+          "legendFormat": "{{name}} ({{account}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "bargauge",
+      "title": "Account Quota Utilization (Size & Objects)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "radosgw:account_size_quota_utilization_ratio{instance=~\"$instance\", name=~\"$account\"}",
+          "legendFormat": "{{name}} \u2014 size",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "radosgw:account_objects_quota_utilization_ratio{instance=~\"$instance\", name=~\"$account\"}",
+          "legendFormat": "{{name}} \u2014 objects",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Accounts Overview, Storage & Quotas",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (account, name, tenant) (radosgw_account_buckets{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "max by (account, name, tenant) (radosgw_account_objects{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "max by (account, name, tenant) (radosgw_account_size_bytes{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "max by (account, name, tenant) (radosgw_account_size_actual_bytes{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "max by (account, name, tenant) (radosgw_account_quota_enabled{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "F",
+          "expr": "max by (account, name, tenant) (radosgw_account_quota_max_size_bytes{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "G",
+          "expr": "max by (account, name, tenant) (radosgw:account_size_quota_utilization_ratio{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "H",
+          "expr": "max by (account, name, tenant) (radosgw_account_quota_max_objects{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "I",
+          "expr": "max by (account, name, tenant) (radosgw:account_objects_quota_utilization_ratio{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "J",
+          "expr": "max by (account, name, tenant) (radosgw_account_bucket_quota_enabled{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "K",
+          "expr": "max by (account, name, tenant) (radosgw_account_bucket_quota_max_size_bytes{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "L",
+          "expr": "max by (account, name, tenant) (radosgw_account_bucket_quota_max_objects{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "M",
+          "expr": "max by (account, name, tenant) (radosgw_account_max_buckets{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "N",
+          "expr": "max by (account, name, tenant) (radosgw_account_max_users{instance=~\"$instance\", name=~\"$account\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(account|name|tenant|Value.*)$"
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "name": "Account Name",
+              "account": "Account ID",
+              "tenant": "Tenant",
+              "Value #A": "Buckets",
+              "Value #B": "Objects",
+              "Value #C": "Logical Size",
+              "Value #D": "Actual Size",
+              "Value #E": "Acct Quota",
+              "Value #F": "Acct Max Size",
+              "Value #G": "Acct Size %",
+              "Value #H": "Acct Max Objects",
+              "Value #I": "Acct Obj %",
+              "Value #J": "Bkt Default Quota",
+              "Value #K": "Bkt Max Size",
+              "Value #L": "Bkt Max Objects",
+              "Value #M": "Max Buckets",
+              "Value #N": "Max Users"
+            },
+            "indexByName": {
+              "name": 0,
+              "account": 1,
+              "tenant": 2,
+              "Value #A": 3,
+              "Value #B": 4,
+              "Value #C": 5,
+              "Value #D": 6,
+              "Value #E": 7,
+              "Value #F": 8,
+              "Value #G": 9,
+              "Value #H": 10,
+              "Value #I": 11,
+              "Value #J": 12,
+              "Value #K": 13,
+              "Value #L": 14,
+              "Value #M": 15,
+              "Value #N": 16
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "\u2014",
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account Name"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Account ID"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 215
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logical Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actual Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acct Quota"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Off",
+                        "color": "text"
+                      },
+                      "1": {
+                        "text": "On",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acct Max Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acct Size %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.8
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acct Max Objects"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Acct Obj %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.8
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bkt Default Quota"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Off",
+                        "color": "text"
+                      },
+                      "1": {
+                        "text": "On",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bkt Max Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bkt Max Objects"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Standalone Users & Quotas",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "panels": []
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Top 10 Standalone Users by Logical Size",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, radosgw_user_size_bytes{instance=~\"$instance\"})",
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "bargauge",
+      "title": "Top 10 Standalone Users by Quota Utilization",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, radosgw:user_size_quota_utilization_ratio{instance=~\"$instance\"})",
+          "legendFormat": "{{user}} \u2014 size",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "topk(10, radosgw:user_objects_quota_utilization_ratio{instance=~\"$instance\"})",
+          "legendFormat": "{{user}} \u2014 objects",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Standalone Users Overview & Quotas",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (user) (radosgw_user_objects{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "max by (user) (radosgw_user_size_bytes{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "max by (user) (radosgw_user_suspended{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "max by (user) (radosgw_user_max_buckets{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "max by (user) (radosgw_user_quota_enabled{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "F",
+          "expr": "max by (user) (radosgw_user_quota_max_size_bytes{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "G",
+          "expr": "max by (user) (radosgw:user_size_quota_utilization_ratio{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "H",
+          "expr": "max by (user) (radosgw_user_quota_max_objects{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "I",
+          "expr": "max by (user) (radosgw:user_objects_quota_utilization_ratio{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "J",
+          "expr": "max by (user) (radosgw_user_bucket_quota_enabled{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "K",
+          "expr": "max by (user) (radosgw_user_bucket_quota_max_size_bytes{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "L",
+          "expr": "max by (user) (radosgw_user_bucket_quota_max_objects{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(user|Value.*)$"
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "user": "User",
+              "Value #A": "Objects",
+              "Value #B": "Logical Size",
+              "Value #C": "Status",
+              "Value #D": "Max Buckets",
+              "Value #E": "User Quota",
+              "Value #F": "User Max Size",
+              "Value #G": "User Size %",
+              "Value #H": "User Max Objects",
+              "Value #I": "User Obj %",
+              "Value #J": "Bkt Default Quota",
+              "Value #K": "Bkt Max Size",
+              "Value #L": "Bkt Max Objects"
+            },
+            "indexByName": {
+              "user": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7,
+              "Value #H": 8,
+              "Value #I": 9,
+              "Value #J": 10,
+              "Value #K": 11,
+              "Value #L": 12
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "\u2014",
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logical Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Active",
+                        "color": "green"
+                      },
+                      "1": {
+                        "text": "Suspended",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User Quota"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Off",
+                        "color": "text"
+                      },
+                      "1": {
+                        "text": "On",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User Max Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User Size %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.8
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User Max Objects"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "User Obj %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.8
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bkt Default Quota"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Off",
+                        "color": "text"
+                      },
+                      "1": {
+                        "text": "On",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bkt Max Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bkt Max Objects"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "Buckets & Effective Quotas",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 41
+      },
+      "panels": []
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Top 10 Buckets by Logical Size",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 42
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, radosgw_bucket_size_bytes{instance=~\"$instance\"})",
+          "legendFormat": "{{bucket}} ({{owner}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "bargauge",
+      "title": "Top 10 Buckets by Effective Size Quota Utilization",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 42
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, radosgw:bucket_size_quota_utilization_ratio{instance=~\"$instance\"})",
+          "legendFormat": "{{bucket}} ({{owner}})",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "valueMode": "color",
+        "showUnfilled": true
+      }
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "Buckets Overview & Effective Quotas",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 50
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (bucket, owner) (radosgw_bucket_shards{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "max by (bucket, owner) (radosgw_bucket_objects{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "max by (bucket, owner) (radosgw_bucket_size_bytes{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "D",
+          "expr": "max by (bucket, owner) (radosgw_bucket_size_actual_bytes{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "E",
+          "expr": "max by (bucket, owner) (radosgw_bucket_quota_enabled{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "F",
+          "expr": "max by (bucket, owner) (radosgw:bucket_effective_quota_max_size_bytes{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "G",
+          "expr": "max by (bucket, owner) (radosgw:bucket_size_quota_utilization_ratio{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "H",
+          "expr": "max by (bucket, owner) (radosgw:bucket_effective_quota_max_objects{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "I",
+          "expr": "max by (bucket, owner) (radosgw:bucket_objects_quota_utilization_ratio{instance=~\"$instance\"})",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(bucket|owner|Value.*)$"
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "bucket": "Bucket",
+              "owner": "Owner",
+              "Value #A": "Shards",
+              "Value #B": "Objects",
+              "Value #C": "Logical Size",
+              "Value #D": "Actual Size",
+              "Value #E": "Per-Bucket Override",
+              "Value #F": "Effective Max Size",
+              "Value #G": "Eff. Size %",
+              "Value #H": "Effective Max Objects",
+              "Value #I": "Eff. Obj %"
+            },
+            "indexByName": {
+              "bucket": 0,
+              "owner": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "Value #F": 7,
+              "Value #G": 8,
+              "Value #H": 9,
+              "Value #I": 10
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "\u2014",
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bucket"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Owner"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logical Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Actual Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Per-Bucket Override"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Off",
+                        "color": "text"
+                      },
+                      "1": {
+                        "text": "On",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Effective Max Size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Eff. Size %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.8
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Effective Max Objects"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-1": {
+                        "text": "Unlimited",
+                        "color": "text"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Eff. Obj %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.8
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.95
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "Exporter Health & RGW Telemetry",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 60
+      },
+      "panels": []
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Collector Duration",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 61
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "radosgw_collector_duration_seconds{instance=~\"$instance\"}",
+          "legendFormat": "{{collector}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Collector Staleness (Last Success Age)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 61
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "radosgw_collector_last_success_age_seconds{instance=~\"$instance\"}",
+          "legendFormat": "{{collector}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 120
+              },
+              {
+                "color": "red",
+                "value": 300
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "RGW Admin Request Duration & Errors",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 61
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "radosgw_rgw_request_duration_seconds{instance=~\"$instance\"}",
+          "legendFormat": "duration: {{op}}"
+        },
+        {
+          "refId": "B",
+          "expr": "increase(radosgw_rgw_slowdown_total{instance=~\"$instance\"}[5m])",
+          "legendFormat": "slowdown(5m): {{op}}"
+        },
+        {
+          "refId": "C",
+          "expr": "increase(radosgw_rgw_request_errors_total{instance=~\"$instance\"}[5m])",
+          "legendFormat": "errors(5m): {{op}}/{{reason}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
     }
   ]
-},
-"time": {
-  "from": "now-1h",
-  "to": "now"
-},
-"timepicker": {
-  "refresh_intervals": [
-    "5s",
-    "10s",
-    "30s",
-    "1m",
-    "5m",
-    "15m",
-    "30m",
-    "1h",
-    "2h",
-    "1d"
-  ],
-  "time_options": [
-    "5m",
-    "15m",
-    "1h",
-    "6h",
-    "12h",
-    "24h",
-    "2d",
-    "7d",
-    "30d"
-  ]
-},
-"timezone": "browser",
-"title": "Ceph RadosGW",
-"uid": "000000233999",
-"version": 12948,
-"weekStart": ""
 }
