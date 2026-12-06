@@ -5,8 +5,6 @@ import (
 	"sync"
 
 	"github.com/ceph/go-ceph/rgw/admin"
-
-	"github.com/fitbeard/radosgw-exporter/internal/rgw"
 )
 
 // BucketCache fetches the (heavy) bucket-with-stats listing at most once per
@@ -16,7 +14,7 @@ import (
 // collector) reuse the result. The mutex is held across the fetch so concurrent
 // callers serialize onto a single request rather than racing two.
 type BucketCache struct {
-	client *rgw.Client
+	client RGWClient
 
 	mu     sync.Mutex
 	loaded bool
@@ -25,7 +23,7 @@ type BucketCache struct {
 }
 
 // NewBucketCache builds a BucketCache.
-func NewBucketCache(client *rgw.Client) *BucketCache {
+func NewBucketCache(client RGWClient) *BucketCache {
 	return &BucketCache{client: client}
 }
 

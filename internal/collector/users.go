@@ -2,27 +2,18 @@ package collector
 
 import (
 	"context"
-	"sync"
-	"sync/atomic"
 
 	"github.com/ceph/go-ceph/rgw/admin"
 	"github.com/prometheus/client_golang/prometheus"
-
-	"github.com/fitbeard/radosgw-exporter/internal/rgw"
 )
-
-// userFetchConcurrency bounds the number of in-flight per-user GetUser calls.
-const userFetchConcurrency = 8
 
 // UsersCollector reports per-user stored capacity and quota for standalone
 // (non-account) users only. Users that belong to an account are represented by
 // the accounts collector: account members don't own buckets (the account does)
 // and quota is enforced at the account level, so exporting them here would
-// double-count storage and expose unenforced default quotas. User listing is a
-// single call; per-user stats require one GetUser call each (fanned out with
-// bounded concurrency).
+// double-count storage and expose unenforced default quotas.
 type UsersCollector struct {
-	client *rgw.Client
+	cache *UserCache
 
 	total          *prometheus.Desc
 	sizeBytes      *prometheus.Desc
@@ -37,11 +28,11 @@ type UsersCollector struct {
 	bqQuotaMaxObj  *prometheus.Desc
 }
 
-// NewUsersCollector builds a UsersCollector.
-func NewUsersCollector(client *rgw.Client) *UsersCollector {
+// NewUsersCollector builds a UsersCollector backed by a shared UserCache.
+func NewUsersCollector(cache *UserCache) *UsersCollector {
 	ul := []string{"user"}
 	return &UsersCollector{
-		client:         client,
+		cache:          cache,
 		total:          newGauge("", "users_total", "Number of standalone (non-account) RGW users.", nil),
 		sizeBytes:      newGauge("user", "size_bytes", "Total stored size for the user in bytes.", ul),
 		objects:        newGauge("user", "objects", "Total number of objects owned by the user.", ul),
@@ -61,56 +52,28 @@ func (c *UsersCollector) Name() string { return "users" }
 
 // Scrape implements Collector.
 func (c *UsersCollector) Scrape(ctx context.Context, ch chan<- prometheus.Metric) error {
-	uids, err := c.client.GetUsers(ctx)
+	users, err := c.cache.Get(ctx)
 	if err != nil {
 		return err
 	}
-	if uids == nil {
-		return nil
+
+	var standalone float64
+	for i := range users {
+		entry := users[i]
+		// Skip account members entirely; they belong to the accounts collector.
+		if entry.User.AccountID != "" {
+			continue
+		}
+		standalone++
+		// Label by the uid we requested (the canonical form from the user
+		// listing, e.g. "$oidc$<id>" or "tenant$user"), not u.ID: go-ceph
+		// strips the tenant prefix from the returned ID, which would break
+		// joins against bucket "owner" (which keeps the full form).
+		c.emitUser(ch, entry.UID, entry.User)
 	}
 
-	var (
-		wg         sync.WaitGroup
-		sem        = make(chan struct{}, userFetchConcurrency)
-		mu         sync.Mutex
-		firstErr   error
-		standalone atomic.Int64
-	)
-
-	withStats := true
-	for _, uid := range *uids {
-		wg.Add(1)
-		sem <- struct{}{}
-		go func(uid string) {
-			defer wg.Done()
-			defer func() { <-sem }()
-
-			u, err := c.client.GetUser(ctx, admin.User{ID: uid, GenerateStat: &withStats})
-			if err != nil {
-				mu.Lock()
-				if firstErr == nil {
-					firstErr = err
-				}
-				mu.Unlock()
-				return
-			}
-			// Skip account members entirely; they belong to the accounts
-			// collector (see type doc).
-			if u.AccountID != "" {
-				return
-			}
-			standalone.Add(1)
-			// Label by the uid we requested (the canonical form from the user
-			// listing, e.g. "$oidc$<id>" or "tenant$user"), not u.ID: go-ceph
-			// strips the tenant prefix from the returned ID, which would break
-			// joins against bucket "owner" (which keeps the full form).
-			c.emitUser(ch, uid, u)
-		}(uid)
-	}
-	wg.Wait()
-
-	ch <- prometheus.MustNewConstMetric(c.total, prometheus.GaugeValue, float64(standalone.Load()))
-	return firstErr
+	ch <- prometheus.MustNewConstMetric(c.total, prometheus.GaugeValue, standalone)
+	return nil
 }
 
 func (c *UsersCollector) emitUser(ch chan<- prometheus.Metric, uid string, u admin.User) {

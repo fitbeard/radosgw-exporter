@@ -12,10 +12,12 @@ import (
 	"context"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/fitbeard/radosgw-exporter/internal/buildinfo"
 	"github.com/fitbeard/radosgw-exporter/internal/rgw"
 )
 
@@ -30,8 +32,8 @@ type Collector interface {
 	Scrape(ctx context.Context, ch chan<- prometheus.Metric) error
 }
 
-// Resetter is implemented by per-cycle caches (e.g. BucketCache) that the
-// Exporter invalidates at the start of every collection cycle.
+// Resetter is implemented by per-cycle caches (e.g. BucketCache, UserCache)
+// that the Exporter invalidates at the start of every collection cycle.
 type Resetter interface{ Reset() }
 
 // collectorState holds the last successfully rendered metrics for a collector,
@@ -52,9 +54,12 @@ type Exporter struct {
 	timeout    time.Duration
 	logger     *slog.Logger
 
+	ready atomic.Bool
+
 	mu     sync.RWMutex
 	states map[string]*collectorState
 
+	buildInfo      *prometheus.Desc
 	up             *prometheus.Desc
 	collectorOK    *prometheus.Desc
 	collectorDur   *prometheus.Desc
@@ -67,6 +72,9 @@ type Exporter struct {
 
 // NewExporter builds an Exporter.
 func NewExporter(collectors []Collector, resetters []Resetter, obs *rgw.Observer, interval, timeout time.Duration, logger *slog.Logger) *Exporter {
+	if logger == nil {
+		logger = slog.Default()
+	}
 	return &Exporter{
 		collectors: collectors,
 		resetters:  resetters,
@@ -76,6 +84,8 @@ func NewExporter(collectors []Collector, resetters []Resetter, obs *rgw.Observer
 		logger:     logger,
 		states:     make(map[string]*collectorState),
 
+		buildInfo: prometheus.NewDesc(prometheus.BuildFQName(namespace, "exporter", "build_info"),
+			"Build metadata for radosgw-exporter.", []string{"version", "commit", "goversion"}, nil),
 		up: prometheus.NewDesc(prometheus.BuildFQName(namespace, "", "up"),
 			"Whether the most recent collection cycle succeeded for all enabled collectors (1) or any failed (0).", nil, nil),
 		collectorOK: prometheus.NewDesc(prometheus.BuildFQName(namespace, "collector", "success"),
@@ -95,9 +105,16 @@ func NewExporter(collectors []Collector, resetters []Resetter, obs *rgw.Observer
 	}
 }
 
+// Ready reports whether the initial collection cycle has completed.
+func (e *Exporter) Ready() bool {
+	return e.ready.Load()
+}
+
 // Run collects immediately, then refreshes every interval until ctx is done.
 func (e *Exporter) Run(ctx context.Context) {
 	e.collectOnce(ctx)
+	e.ready.Store(true)
+
 	t := time.NewTicker(e.interval)
 	defer t.Stop()
 	for {
@@ -169,6 +186,7 @@ func gather(ctx context.Context, c Collector) ([]prometheus.Metric, error) {
 
 // Describe implements prometheus.Collector.
 func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
+	ch <- e.buildInfo
 	ch <- e.up
 	ch <- e.collectorOK
 	ch <- e.collectorDur
@@ -182,6 +200,15 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 // Collect implements prometheus.Collector by replaying the last snapshot.
 func (e *Exporter) Collect(ch chan<- prometheus.Metric) {
 	now := time.Now()
+
+	ch <- prometheus.MustNewConstMetric(
+		e.buildInfo,
+		prometheus.GaugeValue,
+		1,
+		buildinfo.Version,
+		buildinfo.Commit,
+		buildinfo.GoVersion(),
+	)
 
 	e.mu.RLock()
 	allOK := len(e.states) > 0
@@ -204,6 +231,9 @@ func (e *Exporter) Collect(ch chan<- prometheus.Metric) {
 
 	ch <- prometheus.MustNewConstMetric(e.up, prometheus.GaugeValue, b2f(allOK))
 
+	if e.obs == nil {
+		return
+	}
 	snap := e.obs.Snapshot()
 	for op, d := range snap.Duration {
 		ch <- prometheus.MustNewConstMetric(e.reqDuration, prometheus.GaugeValue, d, op)

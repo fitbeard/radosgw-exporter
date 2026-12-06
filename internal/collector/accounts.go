@@ -2,30 +2,40 @@ package collector
 
 import (
 	"context"
+	"errors"
+	"log/slog"
+	"sort"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/ceph/go-ceph/rgw/admin"
 	"github.com/prometheus/client_golang/prometheus"
-
-	"github.com/fitbeard/radosgw-exporter/internal/rgw"
 )
 
-// accountDiscoveryTTL controls how often account IDs are rediscovered from the
-// user list. Accounts change rarely, and the Admin Ops API has no "list
-// accounts" endpoint, so we derive IDs from users and cache them.
-const accountDiscoveryTTL = 10 * time.Minute
+const (
+	// accountDiscoveryTTL controls how often account IDs are rediscovered from
+	// the user list when running without the users collector.
+	accountDiscoveryTTL = 10 * time.Minute
+	// accountFetchConcurrency bounds in-flight per-account GetAccount calls.
+	accountFetchConcurrency = 8
+)
 
-// AccountsCollector reports account (IAM) limits and quotas. Account quota
-// reads require Ceph v20.2.2+ / Umbrella; on older builds GetAccount still
-// returns limits but the quota fields may be empty.
+// AccountsCollector reports account (IAM) limits, quotas, and aggregated bucket
+// storage. Account quota reads require Ceph v20.2.2+ / Umbrella; on older
+// builds GetAccount still returns limits but the quota fields may be empty.
 type AccountsCollector struct {
-	client   *rgw.Client
-	cache    *BucketCache
-	extraIDs []string
+	client             RGWClient
+	bucketCache        *BucketCache
+	userCache          *UserCache
+	alwaysUseUserCache bool
+	extraIDs           []string
+	logger             *slog.Logger
 
 	mu            sync.Mutex
 	discovered    map[string]struct{}
+	hasDiscovered bool
 	lastDiscovery time.Time
 
 	total          *prometheus.Desc
@@ -47,15 +57,23 @@ type AccountsCollector struct {
 	bqQuotaMaxObj  *prometheus.Desc
 }
 
-// NewAccountsCollector builds an AccountsCollector. extraIDs are always scraped
-// in addition to IDs discovered from users.
-func NewAccountsCollector(client *rgw.Client, cache *BucketCache, extraIDs []string) *AccountsCollector {
+// NewAccountsCollector builds an AccountsCollector. When shareUsersPerCycle is
+// true (i.e. the users collector is also enabled), account IDs are derived from
+// the shared per-cycle UserCache with zero extra RGW requests; otherwise
+// discovery is cached for accountDiscoveryTTL.
+func NewAccountsCollector(client RGWClient, bucketCache *BucketCache, userCache *UserCache, shareUsersPerCycle bool, extraIDs []string, logger *slog.Logger) *AccountsCollector {
+	if logger == nil {
+		logger = slog.Default()
+	}
 	al := []string{"account", "name", "tenant"}
 	return &AccountsCollector{
-		client:     client,
-		cache:      cache,
-		extraIDs:   extraIDs,
-		discovered: make(map[string]struct{}),
+		client:             client,
+		bucketCache:        bucketCache,
+		userCache:          userCache,
+		alwaysUseUserCache: shareUsersPerCycle,
+		extraIDs:           extraIDs,
+		logger:             logger,
+		discovered:         make(map[string]struct{}),
 
 		total:          newGauge("", "accounts_total", "Number of accounts scraped.", nil),
 		info:           newGauge("account", "info", "Account metadata; constant 1 with identifying labels.", al),
@@ -87,24 +105,71 @@ func (c *AccountsCollector) Scrape(ctx context.Context, ch chan<- prometheus.Met
 		return err
 	}
 
-	// Aggregate bucket usage per owner. Account-owned buckets carry the account
-	// ID in their Owner field, so this gives per-account storage totals. Member
-	// user-owned buckets are not included. Degrades gracefully if the shared
-	// bucket snapshot is unavailable.
-	agg := c.aggregateByOwner(ctx)
-
-	var scraped float64
-	for id := range ids {
-		acc, err := c.client.GetAccount(ctx, id)
-		if err != nil {
-			// A single missing/forbidden account should not fail the whole
-			// collector; skip it and keep going.
-			continue
-		}
-		c.emitAccount(ch, acc, agg[acc.ID])
-		scraped++
+	// Aggregate bucket usage per owner. Propagate errors so the Exporter
+	// stale-serves the previous snapshot instead of overwriting account
+	// storage metrics with zeros.
+	agg, err := c.aggregateByOwner(ctx)
+	if err != nil {
+		return err
 	}
-	ch <- prometheus.MustNewConstMetric(c.total, prometheus.GaugeValue, scraped)
+
+	sortedIDs := make([]string, 0, len(ids))
+	for id := range ids {
+		sortedIDs = append(sortedIDs, id)
+	}
+	sort.Strings(sortedIDs)
+
+	var (
+		wg       sync.WaitGroup
+		sem      = make(chan struct{}, accountFetchConcurrency)
+		mu       sync.Mutex
+		firstErr error
+		scraped  atomic.Int64
+	)
+
+loop:
+	for _, id := range sortedIDs {
+		select {
+		case <-ctx.Done():
+			mu.Lock()
+			if firstErr == nil {
+				firstErr = ctx.Err()
+			}
+			mu.Unlock()
+			break loop
+		case sem <- struct{}{}:
+		}
+
+		wg.Add(1)
+		go func(id string) {
+			defer wg.Done()
+			defer func() { <-sem }()
+
+			acc, err := c.client.GetAccount(ctx, id)
+			if err != nil {
+				if isAccountNotFound(err) {
+					c.logger.Warn("skipping missing account during scrape", "account_id", id, "err", err)
+					return
+				}
+				c.logger.Warn("failed to fetch account", "account_id", id, "err", err)
+				mu.Lock()
+				if firstErr == nil {
+					firstErr = err
+				}
+				mu.Unlock()
+				return
+			}
+			c.emitAccount(ch, acc, agg[acc.ID])
+			scraped.Add(1)
+		}(id)
+	}
+	wg.Wait()
+
+	if firstErr != nil {
+		return firstErr
+	}
+
+	ch <- prometheus.MustNewConstMetric(c.total, prometheus.GaugeValue, float64(scraped.Load()))
 	return nil
 }
 
@@ -116,14 +181,13 @@ type ownerUsage struct {
 	buckets float64
 }
 
-// aggregateByOwner sums bucket usage per owner from the shared snapshot. Returns
-// an empty map (not nil) if the snapshot cannot be fetched.
-func (c *AccountsCollector) aggregateByOwner(ctx context.Context) map[string]ownerUsage {
-	agg := make(map[string]ownerUsage)
-	buckets, err := c.cache.Get(ctx)
+// aggregateByOwner sums bucket usage per owner from the shared snapshot.
+func (c *AccountsCollector) aggregateByOwner(ctx context.Context) (map[string]ownerUsage, error) {
+	buckets, err := c.bucketCache.Get(ctx)
 	if err != nil {
-		return agg
+		return nil, err
 	}
+	agg := make(map[string]ownerUsage)
 	for i := range buckets {
 		b := buckets[i]
 		main := b.Usage.RgwMain
@@ -134,7 +198,7 @@ func (c *AccountsCollector) aggregateByOwner(ctx context.Context) map[string]own
 		u.buckets++
 		agg[b.Owner] = u
 	}
-	return agg
+	return agg, nil
 }
 
 func (c *AccountsCollector) emitAccount(ch chan<- prometheus.Metric, a admin.Account, u ownerUsage) {
@@ -156,19 +220,22 @@ func (c *AccountsCollector) emitAccount(ch chan<- prometheus.Metric, a admin.Acc
 }
 
 // accountIDs returns the union of configured extra IDs and IDs discovered from
-// the user list. Discovery results are cached for accountDiscoveryTTL.
+// the shared UserCache. When running without the users collector, discovery
+// results are cached for accountDiscoveryTTL (even when zero accounts exist).
 func (c *AccountsCollector) accountIDs(ctx context.Context) (map[string]struct{}, error) {
 	c.mu.Lock()
-	needDiscovery := time.Since(c.lastDiscovery) > accountDiscoveryTTL || len(c.discovered) == 0
+	needDiscovery := c.alwaysUseUserCache || !c.hasDiscovered || time.Since(c.lastDiscovery) > accountDiscoveryTTL
+	hasPrev := c.hasDiscovered
 	c.mu.Unlock()
 
 	if needDiscovery {
 		if err := c.discover(ctx); err != nil {
-			// Fall through: we can still scrape configured extra IDs even if
-			// discovery failed.
-			if len(c.extraIDs) == 0 {
+			// Fall back to previously discovered or explicitly configured IDs
+			// if available; otherwise surface the error.
+			if !hasPrev && len(c.extraIDs) == 0 {
 				return nil, err
 			}
+			c.logger.Warn("account discovery failed; using cached/extra account IDs", "err", err)
 		}
 	}
 
@@ -184,43 +251,35 @@ func (c *AccountsCollector) accountIDs(ctx context.Context) (map[string]struct{}
 	return ids, nil
 }
 
-// discover scans users and records the distinct non-empty AccountIDs.
+// discover reads users from the shared UserCache and records distinct non-empty AccountIDs.
 func (c *AccountsCollector) discover(ctx context.Context) error {
-	uids, err := c.client.GetUsers(ctx)
+	users, err := c.userCache.Get(ctx)
 	if err != nil {
 		return err
 	}
-	if uids == nil {
-		return nil
-	}
 
-	var (
-		wg      sync.WaitGroup
-		sem     = make(chan struct{}, userFetchConcurrency)
-		mu      sync.Mutex
-		found   = make(map[string]struct{})
-		withNil *bool
-	)
-	for _, uid := range *uids {
-		wg.Add(1)
-		sem <- struct{}{}
-		go func(uid string) {
-			defer wg.Done()
-			defer func() { <-sem }()
-			u, err := c.client.GetUser(ctx, admin.User{ID: uid, GenerateStat: withNil})
-			if err != nil || u.AccountID == "" {
-				return
-			}
-			mu.Lock()
-			found[u.AccountID] = struct{}{}
-			mu.Unlock()
-		}(uid)
+	found := make(map[string]struct{})
+	for i := range users {
+		if aid := users[i].User.AccountID; aid != "" {
+			found[aid] = struct{}{}
+		}
 	}
-	wg.Wait()
 
 	c.mu.Lock()
 	c.discovered = found
+	c.hasDiscovered = true
 	c.lastDiscovery = time.Now()
 	c.mu.Unlock()
 	return nil
+}
+
+func isAccountNotFound(err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, admin.ErrNoSuchUser) {
+		return true
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "NoSuchEntity") || strings.Contains(msg, "NoSuchAccount")
 }

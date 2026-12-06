@@ -7,12 +7,18 @@ package rgw
 import (
 	"context"
 	"crypto/tls"
+	"math/rand/v2"
 	"net/http"
 	"time"
 
 	"github.com/ceph/go-ceph/rgw/admin"
 
 	"github.com/fitbeard/radosgw-exporter/internal/config"
+)
+
+const (
+	defaultMaxIdleConns        = 32
+	defaultMaxIdleConnsPerHost = 16
 )
 
 // Client is a resilient wrapper around *admin.API used by the collectors.
@@ -25,12 +31,22 @@ type Client struct {
 
 // NewClient constructs a Client from the exporter configuration.
 func NewClient(cfg *config.Config) (*Client, error) {
-	transport := http.DefaultTransport.(*http.Transport).Clone()
+	var transport *http.Transport
+	if dt, ok := http.DefaultTransport.(*http.Transport); ok {
+		transport = dt.Clone()
+	} else {
+		transport = &http.Transport{}
+	}
+	transport.MaxIdleConns = defaultMaxIdleConns
+	transport.MaxIdleConnsPerHost = defaultMaxIdleConnsPerHost
 	if cfg.Insecure {
 		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec // opt-in via config
 	}
 	httpClient := &http.Client{Timeout: cfg.HTTPTimeout, Transport: transport}
+	return newClientWithHTTPClient(cfg, httpClient)
+}
 
+func newClientWithHTTPClient(cfg *config.Config, httpClient *http.Client) (*Client, error) {
 	// go-ceph appends the admin entry point itself; it expects the base URL.
 	api, err := admin.New(cfg.Endpoint, cfg.AccessKey, cfg.SecretKey, httpClient)
 	if err != nil {
@@ -46,7 +62,8 @@ func NewClient(cfg *config.Config) (*Client, error) {
 // Observer exposes the telemetry recorder for metric emission.
 func (c *Client) Observer() *Observer { return c.obs }
 
-// do runs fn with retry on SlowDown and records telemetry under op.
+// do runs fn with jittered exponential backoff on SlowDown and records
+// telemetry under op.
 func (c *Client) do(ctx context.Context, op string, fn func() error) error {
 	backoff := c.backoff
 	var err error
@@ -57,16 +74,33 @@ func (c *Client) do(ctx context.Context, op string, fn func() error) error {
 		if err == nil || !isSlowDown(err) || attempt == c.maxAttempts {
 			return err
 		}
-		t := time.NewTimer(backoff)
-		select {
-		case <-ctx.Done():
-			t.Stop()
+		if wait := jitteredBackoff(backoff); wait > 0 {
+			t := time.NewTimer(wait)
+			select {
+			case <-ctx.Done():
+				t.Stop()
+				return ctx.Err()
+			case <-t.C:
+			}
+		} else if ctx.Err() != nil {
 			return ctx.Err()
-		case <-t.C:
 		}
 		backoff *= 2
 	}
 	return err
+}
+
+// jitteredBackoff applies equal jitter in [d/2, d) to avoid synchronized retry
+// storms across concurrent workers.
+func jitteredBackoff(d time.Duration) time.Duration {
+	if d <= 0 {
+		return 0
+	}
+	half := d / 2
+	if half == 0 {
+		return d
+	}
+	return half + time.Duration(rand.Int64N(int64(half))) //nolint:gosec // non-cryptographic retry jitter
 }
 
 // ListBucketsWithStat lists all buckets with their stats (single admin call).

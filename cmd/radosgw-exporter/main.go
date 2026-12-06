@@ -8,6 +8,8 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
+	"html"
 	"log/slog"
 	"net/http"
 	"os"
@@ -18,6 +20,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
+	"github.com/fitbeard/radosgw-exporter/internal/buildinfo"
 	"github.com/fitbeard/radosgw-exporter/internal/collector"
 	"github.com/fitbeard/radosgw-exporter/internal/config"
 	"github.com/fitbeard/radosgw-exporter/internal/rgw"
@@ -34,6 +37,10 @@ func main() {
 		logger.Error("invalid configuration", "err", err)
 		os.Exit(2)
 	}
+	if cfg.ShowVersion {
+		fmt.Println(buildinfo.String())
+		os.Exit(0)
+	}
 
 	if err := run(logger, cfg); err != nil {
 		logger.Error("exporter exited", "err", err)
@@ -42,6 +49,12 @@ func main() {
 }
 
 func run(logger *slog.Logger, cfg *config.Config) error {
+	logger.Info("starting radosgw-exporter",
+		"version", buildinfo.Version,
+		"commit", buildinfo.Commit,
+		"date", buildinfo.Date,
+	)
+
 	client, err := rgw.NewClient(cfg)
 	if err != nil {
 		return err
@@ -51,7 +64,7 @@ func run(logger *slog.Logger, cfg *config.Config) error {
 	// so the output is exclusively RGW metrics.
 	registry := prometheus.NewRegistry()
 
-	cols, resetters := buildCollectors(cfg, client)
+	cols, resetters := buildCollectors(cfg, client, logger)
 	for _, c := range cols {
 		logger.Info("collector enabled", "collector", c.Name())
 	}
@@ -62,7 +75,12 @@ func run(logger *slog.Logger, cfg *config.Config) error {
 	// collect interval until the process is signalled to stop.
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	go exporter.Run(ctx)
+
+	runDone := make(chan struct{})
+	go func() {
+		defer close(runDone)
+		exporter.Run(ctx)
+	}()
 
 	mux := http.NewServeMux()
 	mux.Handle(cfg.TelemetryPath, promhttp.HandlerFor(registry, promhttp.HandlerOpts{
@@ -72,9 +90,20 @@ func run(logger *slog.Logger, cfg *config.Config) error {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok"))
 	})
+	mux.HandleFunc("/readyz", func(w http.ResponseWriter, _ *http.Request) {
+		if !exporter.Ready() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_, _ = w.Write([]byte("not ready"))
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		path := html.EscapeString(cfg.TelemetryPath)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = w.Write([]byte(`<html><head><title>radosgw-exporter</title></head>` +
-			`<body><h1>radosgw-exporter</h1><p><a href="` + cfg.TelemetryPath + `">Metrics</a></p></body></html>`))
+			`<body><h1>radosgw-exporter</h1><p><a href="` + path + `">Metrics</a></p></body></html>`))
 	})
 
 	srv := &http.Server{
@@ -96,37 +125,51 @@ func run(logger *slog.Logger, cfg *config.Config) error {
 		logger.Info("shutting down")
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		return srv.Shutdown(shutdownCtx)
+		err := srv.Shutdown(shutdownCtx)
+		select {
+		case <-runDone:
+		case <-shutdownCtx.Done():
+		}
+		return err
 	case err := <-errCh:
+		stop()
+		<-runDone
 		return err
 	}
 }
 
 // buildCollectors assembles the enabled collectors from configuration, plus any
 // per-cycle caches the Exporter must reset.
-func buildCollectors(cfg *config.Config, client *rgw.Client) ([]collector.Collector, []collector.Resetter) {
-	// Shared per-cycle bucket snapshot, used by the buckets and accounts
-	// collectors so the heavy bucket-stats listing is fetched at most once.
+func buildCollectors(cfg *config.Config, client *rgw.Client, logger *slog.Logger) ([]collector.Collector, []collector.Resetter) {
+	// Shared per-cycle caches so heavy listings are fetched at most once even
+	// when multiple collectors consume them.
 	bucketCache := collector.NewBucketCache(client)
+	userCache := collector.NewUserCache(client, cfg.Collectors.Users, logger)
 
 	var (
-		cols      []collector.Collector
-		resetters []collector.Resetter
-		useCache  bool
+		cols           []collector.Collector
+		resetters      []collector.Resetter
+		useBucketCache bool
+		useUserCache   bool
 	)
 	if cfg.Collectors.Buckets {
 		cols = append(cols, collector.NewBucketsCollector(bucketCache, cfg.BucketMinSizeBytes, cfg.BucketMinObjects))
-		useCache = true
+		useBucketCache = true
 	}
 	if cfg.Collectors.Users {
-		cols = append(cols, collector.NewUsersCollector(client))
+		cols = append(cols, collector.NewUsersCollector(userCache))
+		useUserCache = true
 	}
 	if cfg.Collectors.Accounts {
-		cols = append(cols, collector.NewAccountsCollector(client, bucketCache, cfg.ExtraAccountIDs))
-		useCache = true
+		cols = append(cols, collector.NewAccountsCollector(client, bucketCache, userCache, cfg.Collectors.Users, cfg.ExtraAccountIDs, logger))
+		useBucketCache = true
+		useUserCache = true
 	}
-	if useCache {
+	if useBucketCache {
 		resetters = append(resetters, bucketCache)
+	}
+	if useUserCache {
+		resetters = append(resetters, userCache)
 	}
 	return cols, resetters
 }
