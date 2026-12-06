@@ -9,10 +9,10 @@ spec:
     matchLabels:
       app.kubernetes.io/name: prometheus-radosgw-exporter
   endpoints:
-  - honorLabels: true
-    interval: 90s
-    path: /metrics
-    port: http
-    scheme: http
-    scrapeTimeout: 60s
+    - honorLabels: true
+      interval: 30s
+      path: /metrics
+      port: http
+      scheme: http
+      scrapeTimeout: 10s
   jobLabel: prometheus-radosgw-exporter
