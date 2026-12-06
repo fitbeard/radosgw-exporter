@@ -1,0 +1,8 @@
+# syntax=docker/dockerfile:1
+
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/radosgw-exporter /usr/bin/radosgw-exporter
+EXPOSE 9242
+USER nonroot:nonroot
+ENTRYPOINT ["/usr/bin/radosgw-exporter"]

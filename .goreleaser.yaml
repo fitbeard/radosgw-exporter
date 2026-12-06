@@ -1,29 +1,65 @@
----
+version: 2
+
+project_name: radosgw-exporter
+
+before:
+  hooks:
+    - go mod tidy
+
 builds:
   - id: radosgw-exporter
     main: ./cmd/radosgw-exporter
+    binary: radosgw-exporter
     env:
       - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -s -w
-    goos:
-      - linux
-    goarch:
-      - amd64
-      - arm64
-    binary: radosgw-exporter
+      - -X github.com/fitbeard/radosgw-exporter/internal/buildinfo.Version={{ .Version }}
+      - -X github.com/fitbeard/radosgw-exporter/internal/buildinfo.Commit={{ .ShortCommit }}
+      - -X github.com/fitbeard/radosgw-exporter/internal/buildinfo.Date={{ .Date }}
+    targets:
+      - linux_amd64
+      - linux_arm64
+      - darwin_arm64
 
 archives:
   - id: radosgw-exporter
-    builds:
+    ids:
       - radosgw-exporter
-    name_template: "radosgw_exporter_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    name_template: "radosgw-exporter_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 
 checksum:
   name_template: checksums.txt
   algorithm: sha256
 
+# release-please manages CHANGELOG.md and the GitHub Release notes.
 changelog:
-  sort: asc
+  disable: true
+
+release:
+  mode: keep-existing
+
+dockers_v2:
+  - id: radosgw-exporter
+    ids:
+      - radosgw-exporter
+    dockerfile: Dockerfile.goreleaser
+    images:
+      - "ghcr.io/fitbeard/radosgw-exporter"
+    tags:
+      - "{{ .Version }}"
+      - "{{ .Major }}.{{ .Minor }}"
+      - "{{ .Major }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.title: "{{ .ProjectName }}"
+      org.opencontainers.image.description: "Prometheus exporter for Ceph RGW storage usage, quotas, and account limits"
+      org.opencontainers.image.source: "https://github.com/fitbeard/radosgw-exporter"
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .Date }}"
