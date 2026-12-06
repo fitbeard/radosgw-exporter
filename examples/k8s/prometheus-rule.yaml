@@ -1,0 +1,244 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: prometheus-radosgw-exporter
+  labels:
+    app.kubernetes.io/name: prometheus-radosgw-exporter
+spec:
+  groups:
+    - name: radosgw.recording
+      rules:
+        - record: radosgw:bucket_effective_quota_max_size_bytes
+          expr: |
+            (
+              (radosgw_bucket_quota_max_size_bytes > 0)
+              and (radosgw_bucket_quota_enabled == 1)
+            )
+            or
+            (
+              (radosgw_bucket_quota_enabled == 0) * 0
+              + ignoring(bucket, account, name, tenant) group_left()
+              label_replace(
+                (radosgw_account_bucket_quota_max_size_bytes > 0)
+                and (radosgw_account_bucket_quota_enabled == 1),
+                "owner", "$1", "account", "(.*)"
+              )
+            )
+            or
+            (
+              (radosgw_bucket_quota_enabled == 0) * 0
+              + ignoring(bucket, user) group_left()
+              label_replace(
+                (radosgw_user_bucket_quota_max_size_bytes > 0)
+                and (radosgw_user_bucket_quota_enabled == 1),
+                "owner", "$1", "user", "(.*)"
+              )
+            )
+
+        - record: radosgw:bucket_effective_quota_max_objects
+          expr: |
+            (
+              (radosgw_bucket_quota_max_objects > 0)
+              and (radosgw_bucket_quota_enabled == 1)
+            )
+            or
+            (
+              (radosgw_bucket_quota_enabled == 0) * 0
+              + ignoring(bucket, account, name, tenant) group_left()
+              label_replace(
+                (radosgw_account_bucket_quota_max_objects > 0)
+                and (radosgw_account_bucket_quota_enabled == 1),
+                "owner", "$1", "account", "(.*)"
+              )
+            )
+            or
+            (
+              (radosgw_bucket_quota_enabled == 0) * 0
+              + ignoring(bucket, user) group_left()
+              label_replace(
+                (radosgw_user_bucket_quota_max_objects > 0)
+                and (radosgw_user_bucket_quota_enabled == 1),
+                "owner", "$1", "user", "(.*)"
+              )
+            )
+
+        - record: radosgw:bucket_size_quota_utilization_ratio
+          expr: |
+            radosgw_bucket_size_bytes / radosgw:bucket_effective_quota_max_size_bytes
+
+        - record: radosgw:bucket_objects_quota_utilization_ratio
+          expr: |
+            radosgw_bucket_objects / radosgw:bucket_effective_quota_max_objects
+
+        - record: radosgw:account_size_quota_utilization_ratio
+          expr: |
+            radosgw_account_size_bytes
+            /
+            (
+              (radosgw_account_quota_max_size_bytes > 0)
+              and (radosgw_account_quota_enabled == 1)
+            )
+
+        - record: radosgw:account_objects_quota_utilization_ratio
+          expr: |
+            radosgw_account_objects
+            /
+            (
+              (radosgw_account_quota_max_objects > 0)
+              and (radosgw_account_quota_enabled == 1)
+            )
+
+        - record: radosgw:user_size_quota_utilization_ratio
+          expr: |
+            radosgw_user_size_bytes
+            /
+            (
+              (radosgw_user_quota_max_size_bytes > 0)
+              and (radosgw_user_quota_enabled == 1)
+            )
+
+        - record: radosgw:user_objects_quota_utilization_ratio
+          expr: |
+            radosgw_user_objects
+            /
+            (
+              (radosgw_user_quota_max_objects > 0)
+              and (radosgw_user_quota_enabled == 1)
+            )
+
+    - name: radosgw.alerts
+      rules:
+        - alert: RadosGWExporterDown
+          expr: radosgw_up == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "radosgw-exporter failed to collect RGW metrics"
+            description: "One or more collectors on {{ $labels.instance }} failed in the latest collection cycle; served data may be stale."
+
+        - alert: RadosGWCollectorStale
+          expr: radosgw_collector_last_success_age_seconds > 300
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "radosgw-exporter collector {{ $labels.collector }} data is stale"
+            description: "Collector {{ $labels.collector }} on {{ $labels.instance }} has not succeeded for {{ $value | humanizeDuration }}."
+
+        - alert: RadosGWSlowDown
+          expr: increase(radosgw_rgw_slowdown_total[5m]) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RGW returning SlowDown (503) to exporter"
+            description: "RGW admin operation {{ $labels.op }} on {{ $labels.instance }} received SlowDown (503) responses over the last 5m."
+
+        - alert: RadosGWAccountSizeQuotaWarning
+          expr: radosgw:account_size_quota_utilization_ratio > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RGW account {{ $labels.name }} ({{ $labels.account }}) size quota > 80%"
+            description: "Account {{ $labels.name }} ({{ $labels.account }}) is at {{ $value | humanizePercentage }} of its size quota."
+
+        - alert: RadosGWAccountSizeQuotaCritical
+          expr: radosgw:account_size_quota_utilization_ratio > 0.95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RGW account {{ $labels.name }} ({{ $labels.account }}) size quota > 95%"
+            description: "Account {{ $labels.name }} ({{ $labels.account }}) is at {{ $value | humanizePercentage }} of its size quota."
+
+        - alert: RadosGWAccountObjectsQuotaWarning
+          expr: radosgw:account_objects_quota_utilization_ratio > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RGW account {{ $labels.name }} ({{ $labels.account }}) object quota > 80%"
+            description: "Account {{ $labels.name }} ({{ $labels.account }}) is at {{ $value | humanizePercentage }} of its object quota."
+
+        - alert: RadosGWAccountObjectsQuotaCritical
+          expr: radosgw:account_objects_quota_utilization_ratio > 0.95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RGW account {{ $labels.name }} ({{ $labels.account }}) object quota > 95%"
+            description: "Account {{ $labels.name }} ({{ $labels.account }}) is at {{ $value | humanizePercentage }} of its object quota."
+
+        - alert: RadosGWUserSizeQuotaWarning
+          expr: radosgw:user_size_quota_utilization_ratio > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RGW user {{ $labels.user }} size quota > 80%"
+            description: "Standalone user {{ $labels.user }} is at {{ $value | humanizePercentage }} of its size quota."
+
+        - alert: RadosGWUserSizeQuotaCritical
+          expr: radosgw:user_size_quota_utilization_ratio > 0.95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RGW user {{ $labels.user }} size quota > 95%"
+            description: "Standalone user {{ $labels.user }} is at {{ $value | humanizePercentage }} of its size quota."
+
+        - alert: RadosGWUserObjectsQuotaWarning
+          expr: radosgw:user_objects_quota_utilization_ratio > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RGW user {{ $labels.user }} object quota > 80%"
+            description: "Standalone user {{ $labels.user }} is at {{ $value | humanizePercentage }} of its object quota."
+
+        - alert: RadosGWUserObjectsQuotaCritical
+          expr: radosgw:user_objects_quota_utilization_ratio > 0.95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RGW user {{ $labels.user }} object quota > 95%"
+            description: "Standalone user {{ $labels.user }} is at {{ $value | humanizePercentage }} of its object quota."
+
+        - alert: RadosGWBucketSizeQuotaWarning
+          expr: radosgw:bucket_size_quota_utilization_ratio > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RGW bucket {{ $labels.bucket }} size quota > 80%"
+            description: "Bucket {{ $labels.bucket }} (owner {{ $labels.owner }}) is at {{ $value | humanizePercentage }} of its effective size quota."
+
+        - alert: RadosGWBucketSizeQuotaCritical
+          expr: radosgw:bucket_size_quota_utilization_ratio > 0.95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RGW bucket {{ $labels.bucket }} size quota > 95%"
+            description: "Bucket {{ $labels.bucket }} (owner {{ $labels.owner }}) is at {{ $value | humanizePercentage }} of its effective size quota."
+
+        - alert: RadosGWBucketObjectsQuotaWarning
+          expr: radosgw:bucket_objects_quota_utilization_ratio > 0.80
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "RGW bucket {{ $labels.bucket }} object quota > 80%"
+            description: "Bucket {{ $labels.bucket }} (owner {{ $labels.owner }}) is at {{ $value | humanizePercentage }} of its effective object quota."
+
+        - alert: RadosGWBucketObjectsQuotaCritical
+          expr: radosgw:bucket_objects_quota_utilization_ratio > 0.95
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "RGW bucket {{ $labels.bucket }} object quota > 95%"
+            description: "Bucket {{ $labels.bucket }} (owner {{ $labels.owner }}) is at {{ $value | humanizePercentage }} of its effective object quota."

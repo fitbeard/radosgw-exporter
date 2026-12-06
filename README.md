@@ -7,9 +7,8 @@ usage**, **quotas**, and **account (IAM) limits**.
 It reads the RGW **Admin Ops API** via [`go-ceph`](https://github.com/ceph/go-ceph)
 (pure Go — no `librados`/cgo).
 
-Supported Ceph: **Tentacle (v20) and newer**, targeting **Umbrella (v21)**. Pinned
-to `go-ceph@master` so merged-but-unreleased Admin Ops (e.g. account quotas,
-which need Ceph ≥ v20.2.2) are available ahead of the tagged release.
+Supported Ceph: **Tentacle (v20) and newer**, targeting **Umbrella (v21)**
+(account quota reads require Ceph ≥ v20.2.2).
 
 ## Why it exists
 
@@ -128,6 +127,25 @@ To build locally:
 make docker            # builds ghcr.io/fitbeard/radosgw-exporter:<version>
 ```
 
+## Monitoring & Kubernetes examples
+
+- **Prometheus recording & alerting rules:** [`examples/prometheus/rules.yaml`](examples/prometheus/rules.yaml)
+  computes effective per-bucket quotas (bucket override → account default →
+  user default), quota utilization ratios, and warning/critical alerts for
+  account, user, and bucket quotas plus exporter health and `SlowDown` events.
+- **Grafana dashboards:**
+  - [`examples/grafana/radosgw.json`](examples/grafana/radosgw.json) — cluster
+    overview, accounts & quotas, standalone users, buckets & effective quotas,
+    and exporter health/staleness.
+  - [`examples/grafana/radosgw-buckets.json`](examples/grafana/radosgw-buckets.json) —
+    bucket deep-dive with `$owner` → `$bucket` filters, usage vs effective max
+    quota overlays, remaining headroom, 1h growth deltas, and objects-per-shard
+    reshard pressure.
+  Both dashboards use the recording rules above for effective quota panels.
+- **Kubernetes / Rook:** [`examples/k8s/`](examples/k8s/) contains example
+  manifests for `Deployment`, `Service`, `ServiceMonitor`, `PrometheusRule`,
+  and Rook `CephObjectStoreUser`.
+
 ## Notes
 
 - **Account storage** (`radosgw_account_size_bytes` etc.) is aggregated from
@@ -144,7 +162,10 @@ make docker            # builds ghcr.io/fitbeard/radosgw-exporter:<version>
 
 ## Status / roadmap
 
-Working base validated against a live Umbrella cluster: config, HTTP server, and
-the three collectors above, including account-level storage aggregation. Planned:
-multi-realm scraping, rate-limit metrics, member-user bucket attribution for
-accounts, and fixture-based tests recorded from the Admin Ops responses.
+Production-ready base validated against a live Ceph Umbrella cluster using
+tagged `go-ceph` (`v0.42.1+`): config, HTTP server, three collectors
+(`buckets`, `users`, `accounts`), account-level storage aggregation, unit &
+fixture-based tests, Prometheus recording/alerting rules, and Grafana
+dashboard. Planned: multi-realm scraping, rate-limit metrics (once `go-ceph`
+v0.43.0 is released), member-user bucket attribution for accounts, and Helm
+chart.
