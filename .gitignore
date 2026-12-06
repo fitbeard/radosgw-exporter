@@ -1,0 +1,17 @@
+# Binaries
+/radosgw-exporter
+/dist/
+*.exe
+
+# Test / coverage
+*.out
+coverage.*
+
+# Local env / secrets
+.env
+*.local.yaml
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/

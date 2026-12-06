@@ -21,4 +21,6 @@
           - uses: actions/setup-go@v5
             with:
               go-version-file: go.mod
-          - run: go build -o radosgw-exporter
+          - run: go vet ./...
+          - run: go test -race -count=1 ./...
+          - run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o radosgw-exporter ./cmd/radosgw-exporter
